@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Renewable Energy Mix Simulator</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 30px 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #080808;
+            color: #ffffff;
+        }
+
+        .main-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+
+        .simulator-card {
+            width: min(100%, 850px);
+            padding: 35px;
+            background: #151515;
+            border: 1px solid #303030;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 27px;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            margin-bottom: 30px;
+            text-align: center;
+            color: #999999;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .section-heading {
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .energy-section {
+            padding: 22px;
+            background: #202020;
+            border: 1px solid #383838;
+            border-radius: 12px;
+        }
+
+        .energy-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+
+        .energy-control {
+            min-width: 0;
+        }
+
+        .energy-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 13px;
+        }
+
+        .energy-name {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .energy-value {
+            font-size: 15px;
+            font-weight: bold;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .energy-dot {
+            width: 11px;
+            height: 11px;
+            flex-shrink: 0;
+            border-radius: 50%;
+        }
+
+        .solar {
+            background: #e9bd45;
+        }
+
+        .wind {
+            background: #4b9bd5;
+        }
+
+        .hydro {
+            background: #38b98c;
+        }
+
+        .coal {
+            background: #a0a0a0;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            appearance: none;
+            border-radius: 5px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            width: 17px;
+            height: 17px;
+            appearance: none;
+            background: #ffffff;
+            border: 2px solid #151515;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 14px;
+            height: 14px;
+            background: #ffffff;
+            border: 2px solid #151515;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .solar-slider {
+            accent-color: #e9bd45;
+            background: #e9bd45;
+        }
+
+        .wind-slider {
+            accent-color: #4b9bd5;
+            background: #4b9bd5;
+        }
+
+        .hydro-slider {
+            accent-color: #38b98c;
+            background: #38b98c;
+        }
+
+        .coal-slider {
+            accent-color: #a0a0a0;
+            background: #a0a0a0;
+        }
+
+        .mix-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 25px;
+            padding-top: 17px;
+            border-top: 1px solid #3b3b3b;
+            font-size: 14px;
+        }
+
+        .mix-total strong {
+            font-size: 17px;
+        }
+
+        .mix-bar {
+            display: flex;
+            width: 100%;
+            height: 13px;
+            margin-top: 15px;
+            overflow: hidden;
+            background: #333333;
+            border-radius: 10px;
+        }
+
+        .mix-segment {
+            height: 100%;
+            transition: width 0.25s ease;
+        }
+
+        .action-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .action-button {
+            height: 46px;
+            color: #111111;
+            background: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        .action-button:hover {
+            background: #dddddd;
+        }
+
+        .action-button:active {
+            transform: scale(0.98);
+        }
+
+        .secondary-button {
+            color: #ffffff;
+            background: #303030;
+            border: 1px solid #484848;
+        }
+
+        .secondary-button:hover {
+            background: #404040;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 13px;
+            margin-top: 25px;
+        }
+
+        .metric-card {
+            min-width: 0;
+            padding: 19px;
+            background: #202020;
+            border: 1px solid #383838;
+            border-radius: 11px;
+        }
+
+        .metric-card span {
+            display: block;
+            margin-bottom: 12px;
+            color: #999999;
+            font-size: 13px;
+        }
+
+        .metric-card strong {
+            display: block;
+            font-size: clamp(20px, 4vw, 28px);
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .metric-card small {
+            display: block;
+            margin-top: 8px;
+            color: #888888;
+            font-size: 12px;
+        }
+
+        .chart-section {
+            margin-top: 28px;
+            padding: 22px;
+            background: #202020;
+            border: 1px solid #383838;
+            border-radius: 12px;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .chart-header h2 {
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .chart-header select {
+            padding: 8px 10px;
+            color: #ffffff;
+            background: #151515;
+            border: 1px solid #444444;
+            border-radius: 7px;
+            outline: none;
+            font-size: 12px;
+        }
+
+        .chart-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #aaaaaa;
+            font-size: 12px;
+        }
+
+        .legend-color {
+            width: 9px;
+            height: 9px;
+            border-radius: 2px;
+        }
+
+        .chart-container {
+            position: relative;
+            display: flex;
+            align-items: stretch;
+            gap: 5px;
+            height: 200px;
+            padding-top: 10px;
+            border-bottom: 1px solid #555555;
+        }
+
+        .chart-column {
+            position: relative;
+            display: flex;
+            flex: 1;
+            min-width: 0;
+            height: 100%;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        .chart-bar {
+            position: relative;
+            display: flex;
+            width: 100%;
+            flex-direction: column-reverse;
+            overflow: hidden;
+            border-radius: 3px 3px 0 0;
+        }
+
+        .chart-segment {
+            width: 100%;
+            min-height: 0;
+            transition: height 0.3s ease;
+        }
+
+        .demand-marker {
+            position: absolute;
+            left: -2px;
+            width: calc(100% + 4px);
+            height: 2px;
+            background: #ffffff;
+            z-index: 2;
+        }
+
+        .chart-labels {
+            display: flex;
+            justify-content: space-between;
+            gap: 5px;
+            margin-top: 10px;
+            color: #999999;
+            font-size: 10px;
+        }
+
+        .chart-labels span {
+            flex: 1;
+            text-align: center;
+        }
+
+        .chart-note {
+            margin-top: 17px;
+            color: #888888;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .reliability-section {
+            margin-top: 25px;
+            padding: 22px;
+            background: #202020;
+            border: 1px solid #383838;
+            border-radius: 12px;
+        }
+
+        .reliability-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .reliability-heading h2 {
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .reliability-heading strong {
+            font-size: 20px;
+        }
+
+        .reliability-track {
+            height: 12px;
+            overflow: hidden;
+            background: #383838;
+            border-radius: 10px;
+        }
+
+        .reliability-fill {
+            width: 0;
+            height: 100%;
+            background: #38b98c;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .reliability-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .reliability-details div {
+            padding: 12px;
+            background: #171717;
+            border-radius: 8px;
+        }
+
+        .reliability-details span {
+            display: block;
+            margin-bottom: 7px;
+            color: #999999;
+            font-size: 12px;
+        }
+
+        .reliability-details strong {
+            font-size: 15px;
+        }
+
+        .assumptions {
+            margin-top: 22px;
+            padding: 16px;
+            color: #999999;
+            background: #191919;
+            border: 1px solid #333333;
+            border-radius: 9px;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 550px) {
+            .simulator-card {
+                padding: 25px 16px;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+
+            .energy-section,
+            .chart-section,
+            .reliability-section {
+                padding: 17px;
+            }
+
+            .energy-controls {
+                gap: 20px 12px;
+            }
+
+            .energy-name {
+                font-size: 12px;
+            }
+
+            .energy-value {
+                font-size: 13px;
+            }
+
+            .chart-container {
+                height: 160px;
+                gap: 3px;
+            }
+
+            .chart-labels {
+                font-size: 8px;
+            }
+
+            .chart-header h2 {
+                font-size: 15px;
+            }
+        }
+
+        @media (max-width: 350px) {
+            .energy-controls {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .action-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="main-container">
+        <div class="simulator-card">
+
+            <h1>Renewable Energy Mix</h1>
+            <p class="subtitle">Explore electricity generation, carbon emissions and grid reliability across 24 hours</p>
+
+            <section class="energy-section">
+
+                <h2 class="section-heading">Adjust Energy Sources</h2>
+
+                <div class="energy-controls">
+
+                    <div class="energy-control">
+                        <div class="energy-label">
+                            <div class="energy-name">
+                                <span class="energy-dot solar"></span>
+                                Solar
+                            </div>
+                            <span class="energy-value" id="solarValue">35%</span>
+                        </div>
+                        <input type="range" class="solar-slider" id="solarSlider" min="0" max="100" value="35">
+                    </div>
+
+                    <div class="energy-control">
+                        <div class="energy-label">
+                            <div class="energy-name">
+                                <span class="energy-dot wind"></span>
+                                Wind
+                            </div>
+                            <span class="energy-value" id="windValue">25%</span>
+                        </div>
+                        <input type="range" class="wind-slider" id="windSlider" min="0" max="100" value="25">
+                    </div>
+
+                    <div class="energy-control">
+                        <div class="energy-label">
+                            <div class="energy-name">
+                                <span class="energy-dot hydro"></span>
+                                Hydro
+                            </div>
+                            <span class="energy-value" id="hydroValue">20%</span>
+                        </div>
+                        <input type="range" class="hydro-slider" id="hydroSlider" min="0" max="100" value="20">
+                    </div>
+
+                    <div class="energy-control">
+                        <div class="energy-label">
+                            <div class="energy-name">
+                                <span class="energy-dot coal"></span>
+                                Coal
+                            </div>
+                            <span class="energy-value" id="coalValue">20%</span>
+                        </div>
+                        <input type="range" class="coal-slider" id="coalSlider" min="0" max="100" value="20">
+                    </div>
+
+                </div>
+
+                <div class="mix-total">
+                    <span>Total Energy Mix</span>
+                    <strong id="totalPercentage">100%</strong>
+                </div>
+
+                <div class="mix-bar">
+                    <div class="mix-segment solar" id="solarSegment"></div>
+                    <div class="mix-segment wind" id="windSegment"></div>
+                    <div class="mix-segment hydro" id="hydroSegment"></div>
+                    <div class="mix-segment coal" id="coalSegment"></div>
+                </div>
+
+                <div class="action-row">
+                    <button class="action-button" id="simulateButton">Simulate Energy Mix</button>
+                    <button class="action-button secondary-button" id="resetButton">Reset Mix</button>
+                </div>
+
+            </section>
+
+            <section class="dashboard">
+
+                <div class="metric-card">
+                    <span>Daily CO₂ Emissions</span>
+                    <strong id="emissionsValue">--</strong>
+                    <small id="emissionsDescription">Tonnes CO₂e per day</small>
+                </div>
+
+                <div class="metric-card">
+                    <span>Carbon Intensity</span>
+                    <strong id="carbonValue">--</strong>
+                    <small>kg CO₂e per MWh supplied</small>
+                </div>
+
+                <div class="metric-card">
+                    <span>Renewable Share</span>
+                    <strong id="renewableValue">--</strong>
+                    <small>Solar + Wind + Hydro</small>
+                </div>
+
+                <div class="metric-card">
+                    <span>Daily Energy Supplied</span>
+                    <strong id="energyValue">--</strong>
+                    <small>MWh over 24 hours</small>
+                </div>
+
+            </section>
+
+            <section class="chart-section">
+
+                <div class="chart-header">
+                    <h2>24-Hour Generation Profile</h2>
+                    <select id="chartView">
+                        <option value="generation">Generation</option>
+                        <option value="demand">Demand Comparison</option>
+                    </select>
+                </div>
+
+                <div class="chart-legend">
+                    <div class="legend-item">
+                        <span class="legend-color solar"></span>
+                        Solar
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color wind"></span>
+                        Wind
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color hydro"></span>
+                        Hydro
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color coal"></span>
+                        Coal
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background:#ffffff"></span>
+                        Demand
+                    </div>
+                </div>
+
+                <div class="chart-container" id="chartContainer"></div>
+
+                <div class="chart-labels" id="chartLabels"></div>
+
+                <p class="chart-note" id="chartNote">
+                    Each column represents one hour of electricity generation. The white line indicates electricity demand.
+                </p>
+
+            </section>
+
+            <section class="reliability-section">
+
+                <div class="reliability-heading">
+                    <h2>Grid Reliability</h2>
+                    <strong id="reliabilityValue">--</strong>
+                </div>
+
+                <div class="reliability-track">
+                    <div class="reliability-fill" id="reliabilityFill"></div>
+                </div>
+
+                <div class="reliability-details">
+                    <div>
+                        <span>Unmet Energy Demand</span>
+                        <strong id="unmetValue">--</strong>
+                    </div>
+
+                    <div>
+                        <span>Hours with Shortfall</span>
+                        <strong id="shortfallValue">--</strong>
+                    </div>
+                </div>
+
+            </section>
+
+            <div class="assumptions">
+                Installed generation capacity: 125 MW. The daily demand profile varies between 68 and 100 MW. Generation availability varies by hour and source. Emissions factors are illustrative lifecycle estimates: Solar 45, Wind 11, Hydro 24 and Coal 820 kg CO₂e/MWh. Results are simplified simulations, not real-time grid forecasts.
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        const energySources = [
+            {
+                name: "solar",
+                label: "Solar",
+                color: "#e9bd45",
+                emission: 45,
+                slider: document.getElementById("solarSlider"),
+                value: document.getElementById("solarValue"),
+                segment: document.getElementById("solarSegment")
+            },
+            {
+                name: "wind",
+                label: "Wind",
+                color: "#4b9bd5",
+                emission: 11,
+                slider: document.getElementById("windSlider"),
+                value: document.getElementById("windValue"),
+                segment: document.getElementById("windSegment")
+            },
+            {
+                name: "hydro",
+                label: "Hydro",
+                color: "#38b98c",
+                emission: 24,
+                slider: document.getElementById("hydroSlider"),
+                value: document.getElementById("hydroValue"),
+                segment: document.getElementById("hydroSegment")
+            },
+            {
+                name: "coal",
+                label: "Coal",
+                color: "#a0a0a0",
+                emission: 820,
+                slider: document.getElementById("coalSlider"),
+                value: document.getElementById("coalValue"),
+                segment: document.getElementById("coalSegment")
+            }
+        ];
+
+        const demandProfile = [
+            72, 68, 66, 65, 68, 74,
+            82, 90, 95, 97, 96, 94,
+            92, 91, 93, 96, 100, 98,
+            95, 92, 90, 85, 79, 75
+        ];
+
+        const solarProfile = [
+            0, 0, 0, 0, 0, 0.03,
+            0.15, 0.35, 0.58, 0.78, 0.91, 0.98,
+            1, 0.95, 0.85, 0.68, 0.45, 0.20,
+            0.04, 0, 0, 0, 0, 0
+        ];
+
+        const windProfile = [
+            0.68, 0.72, 0.75, 0.70, 0.65, 0.62,
+            0.58, 0.52, 0.48, 0.45, 0.42, 0.46,
+            0.50, 0.55, 0.60, 0.66, 0.72, 0.78,
+            0.82, 0.86, 0.88, 0.84, 0.78, 0.72
+        ];
+
+        const hydroAvailability = 0.85;
+        const coalAvailability = 0.92;
+        const installedCapacity = 125;
+
+        const chartContainer = document.getElementById("chartContainer");
+        const chartLabels = document.getElementById("chartLabels");
+        const chartView = document.getElementById("chartView");
+
+        let hourlyResults = [];
+
+        function getShares() {
+            return energySources.map(source => {
+                return Number(source.slider.value);
+            });
+        }
+
+        function distributeShares(index, newValue) {
+            const shares = getShares();
+            const remaining = 100 - newValue;
+
+            shares[index] = newValue;
+
+            const otherIndices = shares
+                .map((value, position) => position)
+                .filter(position => position !== index);
+
+            const previousTotal = otherIndices.reduce((sum, position) => {
+                return sum + shares[position];
+            }, 0);
+
+            const weights = otherIndices.map(position => {
+                return previousTotal > 0
+                    ? shares[position] / previousTotal
+                    : 1 / otherIndices.length;
+            });
+
+            const allocations = weights.map(weight => {
+                return remaining * weight;
+            });
+
+            const rounded = allocations.map(Math.floor);
+
+            let difference = remaining -
+                rounded.reduce((sum, value) => sum + value, 0);
+
+            const order = allocations
+                .map((value, position) => ({
+                    position,
+                    fraction: value - Math.floor(value)
+                }))
+                .sort((a, b) => b.fraction - a.fraction);
+
+            for (let i = 0; i < difference; i++) {
+                rounded[order[i].position]++;
+            }
+
+            otherIndices.forEach((position, i) => {
+                shares[position] = rounded[i];
+            });
+
+            return shares;
+        }
+
+        function updateControls(shares) {
+            energySources.forEach((source, index) => {
+                source.slider.value = shares[index];
+                source.value.textContent = `${shares[index]}%`;
+                source.segment.style.width = `${shares[index]}%`;
+            });
+
+            document.getElementById("totalPercentage").textContent =
+                `${shares.reduce((sum, value) => sum + value, 0)}%`;
+        }
+
+        function formatNumber(value, decimals = 1) {
+            return Number(value.toFixed(decimals)).toLocaleString("en-US");
+        }
+
+        function simulate() {
+            const shares = getShares();
+
+            const generationProfiles = [
+                solarProfile,
+                windProfile,
+                Array(24).fill(hydroAvailability),
+                Array(24).fill(coalAvailability)
+            ];
+
+            hourlyResults = [];
+
+            let totalDemand = 0;
+            let totalSupplied = 0;
+            let totalEmissions = 0;
+            let unmetDemand = 0;
+            let shortfallHours = 0;
+
+            for (let hour = 0; hour < 24; hour++) {
+                const demand = demandProfile[hour];
+
+                const generation = shares.map((share, index) => {
+                    return installedCapacity *
+                        (share / 100) *
+                        generationProfiles[index][hour];
+                });
+
+                const totalGeneration = generation.reduce(
+                    (sum, value) => sum + value,
+                    0
+                );
+
+                const supplied = Math.min(totalGeneration, demand);
+                const shortfall = Math.max(0, demand - totalGeneration);
+
+                let hourlyEmissions = 0;
+
+                if (totalGeneration > 0) {
+                    generation.forEach((amount, index) => {
+                        const actualGeneration =
+                            amount * (supplied / totalGeneration);
+
+                        hourlyEmissions +=
+                            actualGeneration * energySources[index].emission;
+                    });
+                }
+
+                totalDemand += demand;
+                totalSupplied += supplied;
+                totalEmissions += hourlyEmissions;
+                unmetDemand += shortfall;
+
+                if (shortfall > 0.01) {
+                    shortfallHours++;
+                }
+
+                hourlyResults.push({
+                    hour,
+                    demand,
+                    generation,
+                    totalGeneration,
+                    supplied,
+                    shortfall
+                });
+            }
+
+            const reliability = totalDemand > 0
+                ? totalSupplied / totalDemand * 100
+                : 0;
+
+            const carbonIntensity = totalSupplied > 0
+                ? totalEmissions / totalSupplied
+                : 0;
+
+            const renewableShare =
+                shares[0] + shares[1] + shares[2];
+
+            const dailyEmissions = totalEmissions / 1000;
+
+            document.getElementById("emissionsValue").textContent =
+                `${formatNumber(dailyEmissions, 2)} t`;
+
+            document.getElementById("carbonValue").textContent =
+                `${formatNumber(carbonIntensity, 1)}`;
+
+            document.getElementById("renewableValue").textContent =
+                `${renewableShare}%`;
+
+            document.getElementById("energyValue").textContent =
+                `${formatNumber(totalSupplied, 1)}`;
+
+            document.getElementById("reliabilityValue").textContent =
+                `${formatNumber(reliability, 1)}%`;
+
+            document.getElementById("reliabilityFill").style.width =
+                `${reliability}%`;
+
+            document.getElementById("reliabilityFill").style.background =
+                reliability >= 95
+                    ? "#38b98c"
+                    : reliability >= 80
+                        ? "#e9bd45"
+                        : "#e36b6b";
+
+            document.getElementById("unmetValue").textContent =
+                `${formatNumber(unmetDemand, 1)} MWh`;
+
+            document.getElementById("shortfallValue").textContent =
+                `${shortfallHours} / 24`;
+
+            renderChart();
+
+        }
+
+        function renderChart() {
+            chartContainer.innerHTML = "";
+            chartLabels.innerHTML = "";
+
+            const view = chartView.value;
+            const maximumScale = 125;
+            const chartHeight = 180;
+
+            hourlyResults.forEach(result => {
+                const column = document.createElement("div");
+                column.className = "chart-column";
+
+                const bar = document.createElement("div");
+                bar.className = "chart-bar";
+
+                const totalHeight =
+                    result.totalGeneration / maximumScale * chartHeight;
+
+                bar.style.height =
+                    `${Math.min(totalHeight, chartHeight)}px`;
+
+                result.generation.forEach((amount, index) => {
+                    const segment = document.createElement("div");
+
+                    segment.className = "chart-segment";
+                    segment.style.background = energySources[index].color;
+
+                    const height = amount / maximumScale * chartHeight;
+
+                    segment.style.height = `${height}px`;
+
+                    bar.appendChild(segment);
+                });
+
+                column.appendChild(bar);
+
+                if (view === "demand") {
+                    const marker = document.createElement("div");
+
+                    marker.className = "demand-marker";
+
+                    const markerPosition =
+                        result.demand / maximumScale * chartHeight;
+
+                    marker.style.bottom =
+                        `${markerPosition}px`;
+
+                    column.appendChild(marker);
+                }
+
+                chartContainer.appendChild(column);
+
+                const label = document.createElement("span");
+
+                label.textContent =
+                    result.hour % 3 === 0
+                        ? `${String(result.hour).padStart(2, "0")}:00`
+                        : "";
+
+                chartLabels.appendChild(label);
+            });
+
+            const note = document.getElementById("chartNote");
+
+            note.textContent = view === "demand"
+                ? "The white line represents hourly electricity demand. Colored columns represent available generation. Where the line exceeds the columns, the grid experiences an energy shortfall."
+                : "Colored columns show hourly available generation from each source. The white demand reference can be enabled through Demand Comparison.";
+        }
+
+        function resetMix() {
+            const defaultShares = [35, 25, 20, 20];
+
+            updateControls(defaultShares);
+            simulate();
+        }
+
+        energySources.forEach((source, index) => {
+            source.slider.addEventListener("input", function () {
+                const shares = distributeShares(
+                    index,
+                    Number(this.value)
+                );
+
+                updateControls(shares);
+                simulate();
+            });
+        });
+
+        document.getElementById("simulateButton").addEventListener(
+            "click",
+            simulate
+        );
+
+        document.getElementById("resetButton").addEventListener(
+            "click",
+            resetMix
+        );
+
+        chartView.addEventListener("change", renderChart);
+
+        updateControls([35, 25, 20, 20]);
+        simulate();
+    </script>
+
+</body>
+
+</html>
